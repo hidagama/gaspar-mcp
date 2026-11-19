@@ -195,6 +195,11 @@ const TOOLS = [
           },
           description: 'Array of recipient objects. Required field: email. Additional fields (first_name, company, etc.) are merged into the body via {{first_name}}, {{company}}.',
         },
+        consent_basis: {
+          type: 'string',
+          enum: ['met_in_person', 'customer', 'opted_in'],
+          description: 'Why these people may be emailed: met_in_person (the user met them and exchanged business cards), customer (existing customers or people the user already writes to), opted_in (they signed up to hear from the user). REQUIRED when the campaign sends from a Gmail mailbox; the API refuses a Gmail campaign list without it. Ask the user, never guess. Lists with none of these must send from a custom-domain or Outlook mailbox.',
+        },
       },
       required: ['campaign_id', 'recipients'],
       additionalProperties: false,
@@ -394,7 +399,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         return asToolResult(await rest(`/campaigns/${encodeURIComponent(String(campaign_id))}`, { method: 'PATCH', body: toTemplateFields(patch) }));
       }
       case 'add_recipients':
-        return asToolResult(await rest(`/campaigns/${encodeURIComponent(String(a.campaign_id))}/recipients`, { method: 'POST', body: { recipients: a.recipients } }));
+        return asToolResult(await rest(`/campaigns/${encodeURIComponent(String(a.campaign_id))}/recipients`, { method: 'POST', body: { recipients: a.recipients, consent_basis: a.consent_basis } }));
       case 'list_recipients':
         return asToolResult(await rest(`/campaigns/${encodeURIComponent(String(a.campaign_id))}/recipients`));
       case 'preview_campaign':
